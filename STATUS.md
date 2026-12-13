@@ -1,9 +1,10 @@
 # MTG Master Scanner — Status
 
-**v0.3.0 BUILT Dec 13, 2026** (Mac build, BUILD SUCCESSFUL; APK md5 b45621057d2a62a5019944bafd6a4de3).
-APK: `releases/MTGMasterScanner-0.3.0.apk` (99 MB, arm64-v8a only) + Google Drive file `1RuwAABR6q-7oqUrjsKhgRUJh44Tsg6C0`.
-GitHub: **github.com/ComfortablySmug/mtg-master-scanner** (public; v0.3.0 release carries the APK).
-Mac copies: `~/Documents/MTGMasterScanner-0.3.0.apk` + source tree at `~/Documents/mtg-master-scanner/`.
+**v0.3.1 BUILT & PUBLISHED Dec 13, 2026** (Mac build, BUILD SUCCESSFUL; APK md5 527464945dd8afcfc07d5a94e82348aa).
+APK: `releases/MTGMasterScanner-0.3.1.apk` (99 MB, arm64-v8a only) + Google Drive file `1Cc2C1lixrHeydc0-tVJHssPSxUViL1qB`.
+GitHub: **github.com/ComfortablySmug/mtg-master-scanner** (public; v0.3.1 release carries the APK; v0.3.0 release also still up).
+Mac copies: `~/Documents/MTGMasterScanner-0.3.1.apk` + source tree at `~/Documents/mtg-master-scanner/`.
+v0.3.1 = the four identification-correctness fixes listed at the bottom of this file, shipped.
 Source: `android/` in this workspace (folder name predates the rename) and Mac `~/arch-builds/mtg-card-scanner/`.
 Tracked item: goal_899f3a02cee2. Supersedes the v0.1.0 card-only build (removed from releases/).
 
@@ -68,9 +69,7 @@ the APK at ~99 MB.
 - DAT photo rate limit (~10/min) and Gen 2 stream behavior carry over
   from ~/workspace/mtg-scanner/INTEGRATION_NOTES.md.
 
-## Unreleased source fixes (Dec 13, 2026, post-v0.3.0 code review)
-Patched in this workspace only — NOT built, pushed, or shipped; build
-as v0.3.1 after his first v0.3.0 device test (or sooner if he asks):
+## v0.3.1 fixes (Dec 13, 2026, post-v0.3.0 code review — SHIPPED in v0.3.1)
 - Exact-printing resolution now cross-checks the OCR'd name against
   the resolved card (canonical + flavor/reskin + front-face names,
   small edit-distance allowance); a misread info line that resolves
