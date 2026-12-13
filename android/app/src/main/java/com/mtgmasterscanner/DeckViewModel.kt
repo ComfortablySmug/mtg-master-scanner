@@ -149,8 +149,13 @@ class DeckViewModel(app: Application) : AndroidViewModel(app) {
     private suspend fun resolveBitmap(bitmap: Bitmap): Resolved? {
         val ocr = CardOcr.readCard(bitmap)
         if (ocr.setCode != null && ocr.collectorNumber != null) {
-            ScryfallApi.bySetNumber(ocr.setCode, ocr.collectorNumber)?.let {
-                return Resolved(it, needsReview = false, readName = ocr.name)
+            ScryfallApi.bySetNumber(ocr.setCode, ocr.collectorNumber)?.let { print ->
+                // Cross-check the info line against the name that was
+                // read: a single misread digit/set letter resolves to a
+                // real but wrong card, which must never enter silently
+                // (binder scans have no per-card spoken readout).
+                val nameAgrees = ocr.name == null || nameMatches(print, ocr.name)
+                return Resolved(print, needsReview = !nameAgrees, readName = ocr.name)
             }
         }
         if (ocr.name != null) {
@@ -159,6 +164,49 @@ class DeckViewModel(app: Application) : AndroidViewModel(app) {
             }
         }
         return null
+    }
+
+    /**
+     * Does the OCR'd title agree with this printing? Accepts the
+     * canonical name, the printed reskin (flavor) name, and the front
+     * face of a double-faced card, with a small edit-distance allowance
+     * for OCR noise. A completely different card (misread info line)
+     * does not pass.
+     */
+    private fun nameMatches(print: CardPrint, ocrName: String): Boolean {
+        fun normalize(s: String): String = s.lowercase()
+            .replace(Regex("[^a-z0-9 ]"), " ")
+            .replace(Regex("\\s+"), " ")
+            .trim()
+        val read = normalize(ocrName)
+        if (read.isEmpty()) return true
+        val candidates = listOfNotNull(
+            print.name,
+            print.flavorName,
+            print.name.substringBefore("//"),
+            print.flavorName?.substringBefore("//"),
+        ).map(::normalize).filter { it.isNotEmpty() }
+        return candidates.any { candidate ->
+            candidate == read ||
+                (read.length >= 4 && candidate.startsWith(read)) ||
+                (candidate.length >= 4 && read.startsWith(candidate)) ||
+                editDistance(candidate, read) <= 2
+        }
+    }
+
+    private fun editDistance(a: String, b: String): Int {
+        if (kotlin.math.abs(a.length - b.length) > 2) return Int.MAX_VALUE
+        var prev = IntArray(b.length + 1) { it }
+        for (i in 1..a.length) {
+            val cur = IntArray(b.length + 1)
+            cur[0] = i
+            for (j in 1..b.length) {
+                val cost = if (a[i - 1] == b[j - 1]) 0 else 1
+                cur[j] = minOf(cur[j - 1] + 1, prev[j] + 1, prev[j - 1] + cost)
+            }
+            prev = cur
+        }
+        return prev[b.length]
     }
 
     fun identify(bitmap: Bitmap, speak: (String) -> Unit = {}) {
@@ -178,8 +226,8 @@ class DeckViewModel(app: Application) : AndroidViewModel(app) {
                     resolved.needsReview -> {
                         addOrIncrementInto(resolved.print, needsReview = true, sessionId = sid)
                         _status.value =
-                            "Added ${resolved.print.name} — printing guessed from the name; tap it in the Deck tab to confirm."
-                        speak("Added ${resolved.print.name}. Printing needs review.")
+                            "Added ${resolved.print.name} — flagged for review; tap it in the Deck tab to confirm the printing."
+                        speak("Added ${resolved.print.name}. Needs review.")
                     }
                     else -> {
                         addOrIncrementInto(resolved.print, needsReview = false, sessionId = sid)
@@ -202,11 +250,20 @@ class DeckViewModel(app: Application) : AndroidViewModel(app) {
         binderSlot: Int? = null,
     ) {
         val finish = print.resolveFinish(_defaultFinish.value)
+        // Binder entries are located objects: the same card in another
+        // pocket is a separate entry with its own page/slot, never a
+        // quantity bump on the first copy found.
         val existing = dao.entriesSnapshot(sessionId).firstOrNull {
-            it.scryfallId == print.scryfallId && it.finish == finish && !it.isCommander
+            it.scryfallId == print.scryfallId && it.finish == finish && !it.isCommander &&
+                (binderPage == null || (it.binderPage == binderPage && it.binderSlot == binderSlot))
         }
         if (existing != null) {
-            dao.updateEntry(existing.copy(quantity = existing.quantity + 1))
+            dao.updateEntry(
+                existing.copy(
+                    quantity = existing.quantity + 1,
+                    needsReview = existing.needsReview || needsReview,
+                )
+            )
             return
         }
         val now = System.currentTimeMillis()
@@ -356,7 +413,8 @@ class DeckViewModel(app: Application) : AndroidViewModel(app) {
                     finish = newFinish,
                     priceUsd = price,
                     priceUpdatedAt = if (print != null) System.currentTimeMillis() else entry.priceUpdatedAt,
-                    needsReview = false,
+                    // Flipping the finish does not confirm the printing;
+                    // needsReview is cleared only in the printing picker.
                 )
             )
         }

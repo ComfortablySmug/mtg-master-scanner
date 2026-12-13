@@ -123,9 +123,11 @@ object CardOcr {
 
     private val setLineRegex =
         Regex("""\b([A-Z0-9]{3,5})\s*[•·∙・]\s*(EN|JA|JP|FR|DE|IT|PT|ES|RU|KO|ZHS|ZHT|PH)\b""")
+    // Suffix letters (e.g. 123a) must match in either case: extractInfo
+    // uppercases the line before applying rarityNumberRegex.
     private val rarityNumberRegex =
-        Regex("""\b[CMURST]\s*0*(\d{1,4})([a-z]?)\b""")
-    private val plainNumberRegex = Regex("""\b0*(\d{3,4})([a-z]?)\b""")
+        Regex("""\b[CMURST]\s*0*(\d{1,4})([a-zA-Z]?)\b""")
+    private val plainNumberRegex = Regex("""\b0*(\d{3,4})([a-zA-Z]?)\b""")
 
     /** Finds (setCode, collectorNumber) in OCR lines, or (null, null). */
     private fun extractInfo(lines: List<String>): Pair<String?, String?> {

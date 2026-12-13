@@ -23,6 +23,9 @@ data class CardPrint(
     val priceFoil: Double?,
     val priceEtched: Double?,
     val imageUrl: String?,
+    /** Printed reskin name when it differs from [name] (e.g. SDS
+     *  "Benny Russell, Dreamer" for Mikaeus, the Lunarch). */
+    val flavorName: String? = null,
 ) {
     fun priceFor(finish: String): Double? = when (finish) {
         "foil" -> priceFoil
@@ -140,6 +143,8 @@ object ScryfallApi {
             priceFoil = price("usd_foil"),
             priceEtched = price("usd_etched"),
             imageUrl = image?.takeIf { it.isNotEmpty() },
+            flavorName = json.optString("flavor_name").takeIf { it.isNotEmpty() }
+                ?: json.optString("printed_name").takeIf { it.isNotEmpty() },
         )
     }
 

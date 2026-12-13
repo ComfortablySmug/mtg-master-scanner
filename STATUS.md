@@ -67,4 +67,18 @@ the APK at ~99 MB.
   live feed — same as the sealed app; a catalog refresh is a data task.
 - DAT photo rate limit (~10/min) and Gen 2 stream behavior carry over
   from ~/workspace/mtg-scanner/INTEGRATION_NOTES.md.
-- No GitHub release yet (sealed scanner: github.com/ComfortablySmug/mtg-sealed-scanner).
+
+## Unreleased source fixes (Dec 13, 2026, post-v0.3.0 code review)
+Patched in this workspace only — NOT built, pushed, or shipped; build
+as v0.3.1 after his first v0.3.0 device test (or sooner if he asks):
+- Exact-printing resolution now cross-checks the OCR'd name against
+  the resolved card (canonical + flavor/reskin + front-face names,
+  small edit-distance allowance); a misread info line that resolves
+  to a different real card is flagged needsReview instead of entering
+  silently — binder scans especially.
+- Collector-number suffix letters (123a) now match in either case
+  (the rarity regex runs on an uppercased line).
+- Binder duplicates no longer merge across pockets: same card in a
+  different page/slot is its own located entry; merging propagates
+  needsReview.
+- Toggling foil/nonfoil no longer clears needsReview.

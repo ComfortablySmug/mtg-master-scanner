@@ -25,8 +25,8 @@ android {
         applicationId = "com.mtgmasterscanner"
         minSdk = 29
         targetSdk = 35
-        versionCode = 3
-        versionName = "0.3.0"
+        versionCode = 4
+        versionName = "0.3.1"
 
         // His phone (S24 Ultra) is arm64 — shipping one ABI keeps the
         // DAT SDK's native libraries from quadrupling the APK size.
