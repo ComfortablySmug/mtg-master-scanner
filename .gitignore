@@ -1,0 +1,18 @@
+# Build output
+android/build/
+android/app/build/
+android/.gradle/
+.gradle/
+
+# Local machine config (SDK path + DAT credentials live here)
+android/local.properties
+local.properties
+
+# APKs ship as GitHub release assets, not in git
+releases/
+*.apk
+
+# OS / editor noise
+.DS_Store
+*.iml
+.idea/
