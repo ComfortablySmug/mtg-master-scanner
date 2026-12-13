@@ -2,6 +2,8 @@
 
 **v0.3.0 BUILT Dec 13, 2026** (Mac build, BUILD SUCCESSFUL; APK md5 b45621057d2a62a5019944bafd6a4de3).
 APK: `releases/MTGMasterScanner-0.3.0.apk` (99 MB, arm64-v8a only) + Google Drive file `1RuwAABR6q-7oqUrjsKhgRUJh44Tsg6C0`.
+GitHub: **github.com/ComfortablySmug/mtg-master-scanner** (public; v0.3.0 release carries the APK).
+Mac copies: `~/Documents/MTGMasterScanner-0.3.0.apk` + source tree at `~/Documents/mtg-master-scanner/`.
 Source: `android/` in this workspace (folder name predates the rename) and Mac `~/arch-builds/mtg-card-scanner/`.
 Tracked item: goal_899f3a02cee2. Supersedes the v0.1.0 card-only build (removed from releases/).
 
